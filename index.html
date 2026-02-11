@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Potinho de Mensagens</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { height: 100%; }
+    :root { --paperLift: -56px; }
+    body {
+      margin: 0;
+      font-family: ui-rounded, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color: #1f2330;
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+      background:
+        radial-gradient(1000px 600px at 20% 10%, rgba(255, 182, 193, 0.38), transparent 60%),
+        radial-gradient(900px 520px at 80% 15%, rgba(255, 222, 128, 0.28), transparent 55%),
+        radial-gradient(850px 560px at 50% 90%, rgba(170, 243, 255, 0.28), transparent 60%),
+        linear-gradient(180deg, #fff7fb 0%, #fff 35%, #fbfdff 100%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.22;
+      background:
+        radial-gradient(circle at 10px 10px, rgba(255, 145, 182, 0.35) 0 2px, transparent 3px) 0 0/70px 70px,
+        radial-gradient(circle at 35px 35px, rgba(255, 206, 122, 0.28) 0 2px, transparent 3px) 0 0/90px 90px;
+      filter: blur(0.2px);
+    }
+
+    .wrap {
+      min-height: 100vh;
+      min-height: 100dvh;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding:
+        calc(20px + env(safe-area-inset-top))
+        calc(14px + env(safe-area-inset-right))
+        calc(22px + env(safe-area-inset-bottom))
+        calc(14px + env(safe-area-inset-left));
+    }
+
+    .card {
+      width: min(980px, 100%);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: center;
+      padding: 22px;
+      padding-bottom: 78px;
+      position: relative;
+      border-radius: 26px;
+      background: rgba(255,255,255,0.72);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(31, 35, 48, 0.08);
+      box-shadow:
+        0 18px 50px rgba(31, 35, 48, 0.08),
+        0 2px 0 rgba(255,255,255,0.6) inset;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      text-align: center;
+      font-size: clamp(24px, 3.3vw, 38px);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+    }
+
+    .hint {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      text-align: center;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 182, 193, 0.18);
+      border: 1px solid rgba(255, 145, 182, 0.22);
+      color: rgba(31, 35, 48, 0.86);
+      font-size: 13.8px;
+      font-weight: 800;
+      user-select: none;
+      width: min(74ch, 100%);
+      margin: 0 auto;
+      line-height: 1.45;
+    }
+
+    .giftTag{
+      position: absolute;
+      right: 18px;
+      bottom: 18px;
+      z-index: 5;
+      display: inline-flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 16px;
+      background:
+        linear-gradient(135deg, rgba(255, 222, 128, 0.38), rgba(255, 182, 193, 0.22)),
+        repeating-linear-gradient(45deg, rgba(255, 110, 168, 0.14) 0 7px, rgba(255,255,255,0) 7px 14px);
+      border: 1px solid rgba(31, 35, 48, 0.10);
+      box-shadow: 0 10px 24px rgba(31, 35, 48, 0.09);
+      color: rgba(31, 35, 48, 0.86);
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      user-select: none;
+      line-height: 1.1;
+    }
+
+    .giftTag::before{
+      content:"";
+      position:absolute;
+      left: 12px;
+      top: -7px;
+      width: 40px;
+      height: 14px;
+      border-radius: 999px;
+      background: rgba(170, 243, 255, 0.55);
+      border: 1px solid rgba(31, 35, 48, 0.08);
+      transform: rotate(-6deg);
+      opacity: 0.95;
+      pointer-events: none;
+    }
+
+    .giftTag span{ position: relative; z-index: 1; }
+    .giftTag strong{ font-weight: 950; }
+    .giftIcon{ font-size: 16px; line-height: 1; }
+    .giftLines{ display: flex; flex-direction: column; gap: 3px; }
+    .giftLines span{ white-space: nowrap; }
+
+    .stage {
+      position: relative;
+      display: grid;
+      place-items: center;
+      padding: 10px;
+      margin-top: 18px;
+    }
+
+    .jarBtn {
+      position: relative;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 14px 14px 10px;
+      border-radius: 28px;
+      outline: none;
+      transition: transform 180ms ease;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .jarBtn:focus-visible { box-shadow: 0 0 0 5px rgba(255, 145, 182, 0.28); }
+    .jarBtn:hover { transform: translateY(-2px); }
+    .jarBtn:active { transform: translateY(1px) scale(0.99); }
+
+    .jar {
+      width: min(440px, 92vw);
+      aspect-ratio: 1 / 1.12;
+      position: relative;
+      display: grid;
+      place-items: center;
+      filter: drop-shadow(0 18px 26px rgba(31, 35, 48, 0.12));
+    }
+
+    .jar.wiggle { animation: jarWiggle 650ms ease; }
+
+    @keyframes jarWiggle {
+      0%   { transform: rotate(0deg) translateY(0); }
+      14%  { transform: rotate(-2.2deg) translateY(0); }
+      32%  { transform: rotate(2.8deg) translateY(-2px); }
+      54%  { transform: rotate(-2.0deg) translateY(0); }
+      76%  { transform: rotate(1.2deg) translateY(-1px); }
+      100% { transform: rotate(0deg) translateY(0); }
+    }
+
+    .lid {
+      position: absolute;
+      top: 2.5%;
+      width: 62%;
+      height: 14%;
+      border-radius: 18px 18px 22px 22px;
+      background: linear-gradient(180deg, #ff9fbf 0%, #ff7fb0 40%, #ff6ea8 100%);
+      border: 1px solid rgba(31, 35, 48, 0.10);
+      box-shadow:
+        0 10px 18px rgba(255, 110, 168, 0.18),
+        0 2px 0 rgba(255,255,255,0.55) inset;
+    }
+
+    .lid::before {
+      content: "";
+      position: absolute;
+      inset: 14% 12% auto 12%;
+      height: 18%;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.42);
+      filter: blur(0.2px);
+    }
+
+    .neck {
+      position: absolute;
+      top: 14.5%;
+      width: 64%;
+      height: 10.5%;
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(208, 247, 255, 0.75) 0%, rgba(255,255,255,0.55) 100%);
+      border: 1px solid rgba(31, 35, 48, 0.12);
+      box-shadow: 0 2px 0 rgba(255,255,255,0.55) inset;
+    }
+
+    .glass {
+      position: absolute;
+      top: 22%;
+      width: 78%;
+      height: 70%;
+      border-radius: 28px 28px 42px 42px;
+      background:
+        radial-gradient(140% 110% at 30% 20%, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.45) 45%, rgba(208, 247, 255, 0.25) 80%),
+        linear-gradient(180deg, rgba(255,255,255,0.50) 0%, rgba(210, 248, 255, 0.28) 55%, rgba(255, 182, 193, 0.12) 100%);
+      border: 1px solid rgba(31, 35, 48, 0.13);
+      overflow: hidden;
+    }
+
+    .glass::before {
+      content: "";
+      position: absolute;
+      left: 8%;
+      top: 8%;
+      width: 14%;
+      height: 70%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.65), rgba(255,255,255,0));
+      transform: rotate(4deg);
+      filter: blur(0.2px);
+      opacity: 0.75;
+    }
+
+    .glass::after {
+      content: "";
+      position: absolute;
+      right: 10%;
+      top: 16%;
+      width: 8%;
+      height: 62%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.35), rgba(255,255,255,0));
+      transform: rotate(-6deg);
+      opacity: 0.65;
+    }
+
+    .base {
+      position: absolute;
+      bottom: 2.5%;
+      width: 84%;
+      height: 9.5%;
+      border-radius: 30px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.6), rgba(210, 248, 255, 0.35));
+      border: 1px solid rgba(31, 35, 48, 0.10);
+      box-shadow:
+        0 -2px 0 rgba(255,255,255,0.45) inset,
+        0 10px 20px rgba(31, 35, 48, 0.07);
+    }
+
+    .label {
+      position: absolute;
+      bottom: 14.5%;
+      width: 62%;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: rgba(255, 222, 128, 0.30);
+      border: 1px solid rgba(255, 206, 122, 0.38);
+      color: rgba(31, 35, 48, 0.86);
+      text-align: center;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      box-shadow: 0 10px 18px rgba(255, 206, 122, 0.18);
+    }
+
+    .label small {
+      display: block;
+      font-weight: 600;
+      opacity: 0.72;
+      margin-top: 2px;
+      letter-spacing: 0;
+    }
+
+    .paper {
+      position: absolute;
+      left: 50%;
+      top: 31.5%;
+      width: 64%;
+      transform: translateX(-50%) translateY(130px) rotate(-7deg) scale(0.98);
+      opacity: 0;
+      pointer-events: none;
+      filter: drop-shadow(0 14px 18px rgba(31, 35, 48, 0.12));
+      z-index: 3;
+    }
+
+    .paper .sheet {
+      position: relative;
+      border-radius: 14px;
+      padding: 14px 14px 12px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,255,255,0.92)),
+        radial-gradient(120% 100% at 10% 10%, rgba(255, 182, 193, 0.16), transparent 55%),
+        radial-gradient(110% 100% at 90% 20%, rgba(255, 222, 128, 0.14), transparent 55%);
+      border: 1px solid rgba(31, 35, 48, 0.12);
+      max-height: min(52vh, 420px);
+      max-height: min(48svh, 420px);
+      overscroll-behavior: contain;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .paper .sheet::before {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border-radius: 10px;
+      border: 1px dashed rgba(255, 145, 182, 0.35);
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .paper .tape {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-2deg);
+      width: 56%;
+      height: 20px;
+      border-radius: 10px;
+      background: rgba(170, 243, 255, 0.55);
+      border: 1px solid rgba(31, 35, 48, 0.10);
+      box-shadow: 0 6px 10px rgba(170, 243, 255, 0.20);
+    }
+
+    .paper .msg {
+      position: relative;
+      margin: 0;
+      padding-top: 8px;
+      font-size: clamp(14.5px, 4.4vw, 16px);
+      line-height: 1.45;
+      color: rgba(31, 35, 48, 0.86);
+      text-align: center;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+      opacity: 0;
+      transform: translateY(6px);
+    }
+
+    .paper .sig {
+      display: block;
+      margin-top: 8px;
+      font-size: 12.5px;
+      opacity: 0.65;
+    }
+
+    .paper.out { animation: paperOut 980ms cubic-bezier(.2, .9, .2, 1) forwards; }
+    .paper.out .msg { animation: textIn 360ms ease forwards; animation-delay: 520ms; }
+
+    @keyframes paperOut {
+      0%   { transform: translateX(-50%) translateY(130px) rotate(-7deg) scale(0.98); opacity: 0; }
+      18%  { opacity: 1; }
+      55%  { transform: translateX(-50%) translateY(-18px) rotate(3deg) scale(1.02); }
+      78%  { transform: translateX(-50%) translateY(-50px) rotate(-1deg) scale(1.00); }
+      100% { transform: translateX(-50%) translateY(var(--paperLift)) rotate(0deg) scale(1.00); opacity: 1; }
+    }
+
+    @keyframes textIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .burst-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: visible;
+      z-index: 4;
+    }
+
+    .heart {
+      position: absolute;
+      left: 50%;
+      top: 44%;
+      width: 18px;
+      height: 18px;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      filter: drop-shadow(0 8px 10px rgba(31, 35, 48, 0.10));
+      animation: heartFly 920ms ease forwards;
+    }
+
+    .heart svg { width: 100%; height: 100%; display: block; }
+
+    @keyframes heartFly {
+      0%   { opacity: 0; transform: translate(var(--x, -50%), var(--y, -50%)) scale(0.8) rotate(-10deg); }
+      18%  { opacity: 1; }
+      100% { opacity: 0; transform: translate(calc(var(--x, -50%) + var(--dx, 0px)), calc(var(--y, -50%) + var(--dy, -90px))) scale(1.12) rotate(12deg); }
+    }
+
+    @media (max-width: 520px) {
+      :root { --paperLift: -48px; }
+
+      .wrap {
+        padding:
+          calc(14px + env(safe-area-inset-top))
+          calc(12px + env(safe-area-inset-right))
+          calc(16px + env(safe-area-inset-bottom))
+          calc(12px + env(safe-area-inset-left));
+      }
+
+      .card { padding: 18px 14px 92px; border-radius: 22px; gap: 14px; }
+      h1 { margin-bottom: 8px; }
+      .hint { font-size: 13.2px; pa@media (max-width: 360px) {
+      :root { --paperLift: -44px; }
+      .paper { width: 86%; }
+      .label { width: 78%; }
+      .giftTag { right: 10px; bottom: 10px; }
+    }
+
+    @media (max-height: 720px) {
+      :root { --paperLift: -42px; }
+      .stage { margin-top: 12px; }
+      .paper .sheet { max-height: min(40svh, 340px); }
+    }
+
+    @media (hover: none)  .jarBtn:active { transform: translateY(1px) scale(0.995); }
+
+      .jar { width: min(380px, 92vw); }
+      .label { width: 72%; }
+
+      .paper { width: 82%; top: 29%; }
+      .paper .sheet { border-radius: 16px; max-height: min(44svh, 380px); }
+
+      .giftTag { right: 12px; bottom: 12px; padding: 9px 10px; font-size: 12.5px; max-width: calc(100% - 24px); }
+      .giftIcon { font-size: 15px; }
+      .giftLines span { white-space: normal; }
+    }
+
+    @media (max-width: 360px) {
+      .paper { width: 78%; }
+      .label { width: 72%; }
+    }
+
+    @media (hover: none) {
+      .jarBtn:hover { transform: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .jar.wiggle, .paper.out, .heart { animation: none !important; }
+      .paper { opacity: 1; transform: translateX(-50%) translateY(var(--paperLift)) rotate(0deg) scale(1); }
+      .paper .msg { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <main class="card" aria-label="Potinho de mensagens">
+      <section>
+        <h1>Potinho de Mensagens ✨</h1>
+        <div class="hint" role="note" aria-live="polite">
+          <span aria-hidden="true">💗</span>
+          Feito com muito carinho, aqui você vai encontrar mensagens, versículos que me fazem lembrar de você ou um elogio que pode melhorar seu dia
+        </div>
+
+        <div class="stage">
+          <button class="jarBtn" id="jarBtn" type="button" aria-label="Clique para tirar uma mensagem do potinho">
+            <div class="jar" id="jar">
+              <div class="burst-layer" id="burstLayer" aria-hidden="true"></div>
+
+              <div class="paper" id="paper" aria-hidden="true">
+                <div class="sheet">
+                  <div class="tape" aria-hidden="true"></div>
+                  <p class="msg" id="paperText">Clique no potinho 💗</p>
+                  <span class="sig" id="paperSig">— do seu potinho</span>
+                </div>
+              </div>
+
+              <div class="lid" aria-hidden="true"></div>
+              <div class="neck" aria-hidden="true"></div>
+              <div class="glass" aria-hidden="true"></div>
+              <div class="label" aria-hidden="true">Com carinho<small>Um bilhetinho sempre que precisar</small></div>
+              <div class="base" aria-hidden="true"></div>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <div class="giftTag" role="note" aria-label="De: Sr Letrinhas. Para: Dra. Dentinhos">
+        <span class="giftIcon" aria-hidden="true">🎁</span>
+        <span class="giftLines">
+          <span>De: <strong>Sr Letrinhas</strong></span>
+          <span>Para: <strong>Dra. Dentinhos</strong></span>
+        </span>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const DEFAULT_MESSAGES = Object.freeze([
+      "Você é mais forte do que qualquer dúvida de agora.",
+      "O mundo fica melhor por você estar nele.",
+      "Seu brilho não precisa de permissão.",
+      "Um bilhetinho pra guardar: você é muito querida.",
+      "Você é incrível.",
+      "Você me faz sorrir nos meus dias mais tristes.",
+      "Seu sorriso é tão lindo quanto um pôr do sol em Chicago.",
+      "Tudo posso naquele que me fortalece. Filipenses 4:13.",
+      "\"Porque sou eu que conheço os planos que tenho para vocês\", diz o Senhor: planos de fazê-los prosperar e não de causar dano; planos de dar a vocês esperança e um futuro. Jeremias 29:11.",
+      "Tudo o que fizerem, façam de todo o coração, como para o Senhor e não para os homens. Colossenses 3:23.",
+      `Ele fortalece o cansado\ne dá grande vigor ao que está sem forças. Até os jovens se cansam\ne ficam exaustos,\ne os moços tropeçam e caem; mas aqueles que esperam no Senhor\nrenovam as suas forças.\nVoam alto como águias;\ncorrem e não ficam exaustos,\nandam e não se cansam.\nIsaías 40:29-31`,
+      `Sejam fortes e corajosos. Não tenham medo nem fiquem apavorados por causa delas, pois o Senhor, o seu Deus, vai com vocês; nunca os deixará, nunca os abandonará.\nDeuteronômio 31:6`,
+      "Seu futuro é mais brilhante que o ouro.",
+      "Te amo.",
+      "Você é linda.",
+      "Você é super inteligente, adoro aprender com você.",
+      "Você é minha inspiração.",
+      "Admiro sua fé.",
+      "Você é como o pôr do sol: ilumina tudo ao seu redor.",
+      "Sua beleza aquece o coração como a luz dourada do entardecer.",
+      "Você transforma qualquer dia comum em algo lindo.",
+      "Seu sorriso é o momento mais bonito do dia.",
+      "Assim como o céu ao entardecer, você é cheia de cores e luz.",
+      "Sua presença traz paz como um pôr do sol tranquilo.",
+      "Você é única, como cada pôr do sol que o céu pinta.",
+      "Sua luz brilha até nos dias mais difíceis.",
+      "Você deixa tudo mais bonito só por estar perto.",
+      "Você é aquele momento que faz o dia valer a pena.",
+      "Sua dedicação te trouxe até aqui, e vai te levar muito mais longe.",
+      "Cada esforço valeu a pena, e esse é só o começo da sua história linda.",
+      "Você nasceu para fazer a diferença na vida das pessoas.",
+      "Seu futuro profissional é tão bonito quanto seu sorriso.",
+      "Você é prova de que quem persiste conquista.",
+      "Tenho muito orgulho da profissional incrível que você está se tornando.",
+      "Seu amor pelo que faz vai te tornar uma dentista extraordinária.",
+      "Você vai ser a pediatra que toda criança vai amar e vai mostrar vários Batman 1 e 2.",
+      "Sua jornada é inspiradora e cheia de vitórias.",
+      "Você é capaz de alcançar todos os seus sonhos.",
+      "O mundo precisa de profissionais com o coração como o seu.",
+      "Deus está com você mesmo quando o dia parece pesado.",
+      "As lutas de hoje estão preparando as vitórias de amanhã.",
+      "Jesus caminha ao seu lado, mesmo quando você não percebe.",
+      "Deus transforma dor em aprendizado e lágrimas em força.",
+      "Nada acontece sem que Deus esteja no controle.",
+      "Quando faltar força, Deus será o seu sustento.",
+      "Reze, confie e descanse no coração de Deus.",
+      "O amor de Deus é maior que qualquer dificuldade.",
+      "Mesmo na tempestade, Deus é seu abrigo seguro.",
+      "Deus vê cada esforço seu e se alegra com sua fé.",
+      "Entregue suas preocupações a Deus e confie na Sua providência.",
+      `Tudo posso naquele que me fortalece.\nFilipenses 4:13`,
+      `O Senhor é a minha força e o meu escudo; nele o meu coração confia.\nSalmos 28:7`,
+      `Entrega o teu caminho ao Senhor; confia nele, e ele o fará.\nSalmos 37:5`,
+      `Se Deus é por nós, quem será contra nós?\nRomanos 8:31`,
+      `O choro pode durar uma noite, mas a alegria vem pela manhã.\nSalmos 30:5`,
+      `O Senhor é bom, uma fortaleza no dia da angústia.\nNaum 1:7`,
+      `Confia no Senhor de todo o teu coração.\nProvérbios 3:5`,
+      `O Senhor luta por vocês; somente acalmem-se.\nÊxodo 14:14`,
+      `Não temas, porque eu sou contigo.\nIsaías 41:10`,
+      `Os que esperam no Senhor renovam as suas forças.\nIsaías 40:31`,
+      `Fato curioso: Fiz essas 800 linhas de codigo escutando só lana kkkk`
+    ]);
+
+    const $ = (sel) => document.querySelector(sel);
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    const jarBtn = $("#jarBtn");
+    const jar = $("#jar");
+    const paper = $("#paper");
+    const paperText = $("#paperText");
+    const paperSig = $("#paperSig");
+    const burstLayer = $("#burstLayer");
+
+    let messages = [...DEFAULT_MESSAGES];
+    let bag = [];
+    let animating = false;
+
+    let audioCtx = null;
+
+    function getAudioContext() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+
+    function playCuteSound() {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+
+      const t0 = ctx.currentTime;
+      const master = ctx.createGain();
+      master.gain.setValueAtTime(0.0001, t0);
+      master.gain.exponentialRampToValueAtTime(0.34, t0 + 0.012);
+      master.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.32);
+
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.setValueAtTime(-26, t0);
+      comp.knee.setValueAtTime(18, t0);
+      comp.ratio.setValueAtTime(3.2, t0);
+      comp.attack.setValueAtTime(0.002, t0);
+      comp.release.setValueAtTime(0.12, t0);
+
+      master.connect(comp);
+      comp.connect(ctx.destination);
+
+      const ping = (freq, when, dur, type, peak) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, when);
+        g.gain.setValueAtTime(0.0001, when);
+        g.gain.exponentialRampToValueAtTime(peak, when + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+        osc.connect(g);
+        g.connect(master);
+        osc.start(when);
+        osc.stop(when + dur + 0.02);
+      };
+
+      ping(784, t0 + 0.00, 0.10, "triangle", 0.16);
+      ping(988, t0 + 0.06, 0.11, "sine", 0.16);
+      ping(1319, t0 + 0.12, 0.12, "triangle", 0.16);
+      ping(2200, t0 + 0.00, 0.03, "sine", 0.06);
+
+      window.setTimeout(() => {
+        try { master.disconnect(); } catch (_) {}
+        try { comp.disconnect(); } catch (_) {}
+      }, 420);
+    }
+
+    function refillBag() {
+      if (!messages.length) messages = [...DEFAULT_MESSAGES];
+      bag = shuffle(messages);
+    }
+
+    function pickNextMessage() {
+      if (!bag.length) refillBag();
+      return bag.pop();
+    }
+
+    function heartSVG() {
+      return `
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M12 21s-7.2-4.6-9.5-9.1C.2 7.9 3 4.6 6.2 4.6c1.9 0 3.3 1 3.8 1.7.5-.7 1.9-1.7 3.8-1.7 3.2 0 6 3.3 3.7 7.3C19.2 16.4 12 21 12 21z" fill="rgba(255,145,182,0.92)"/>
+          <path d="M6.7 6.5c1.2 0 2.2.7 2.7 1.2" stroke="rgba(255,255,255,0.75)" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
+      `.trim();
+    }
+
+    function spawnHearts() {
+      const small = window.matchMedia && window.matchMedia("(max-width: 520px)").matches;
+      const count = small ? 6 : 8;
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("span");
+        el.className = "heart";
+        el.style.setProperty("--dx", `${(Math.random() * 140 - 70).toFixed(0)}px`);
+        el.style.setProperty("--dy", `${(-70 - Math.random() * 80).toFixed(0)}px`);
+        el.style.setProperty("--x", `${(-50 + Math.random() * 10 - 5).toFixed(0)}%`);
+        el.style.setProperty("--y", `${(-50 + Math.random() * 10 - 5).toFixed(0)}%`);
+        el.style.animationDelay = `${(Math.random() * 120).toFixed(0)}ms`;
+        el.innerHTML = heartSVG();
+        frag.appendChild(el);
+        window.setTimeout(() => el.remove(), 1100);
+      }
+      requestAnimationFrame(() => burstLayer.appendChild(frag));
+    }
+
+    function forceReflow(el) { void el.offsetHeight; }
+
+    function animateMessage(msg) {
+      jar.classList.remove("wiggle");
+      paper.classList.remove("out");
+      forceReflow(paper);
+
+      paperText.textContent = msg;
+      paperSig.textContent = "— do seu potinho";
+
+      jar.classList.add("wiggle");
+      paper.classList.add("out");
+      spawnHearts();
+
+      window.setTimeout(() => {
+        jar.classList.remove("wiggle");
+        animating = false;
+      }, 980);
+    }
+
+    function onJarClick() {
+      if (animating) return;
+      animating = true;
+      try { playCuteSound(); } catch (_) {}
+      animateMessage(pickNextMessage());
+    }
+
+    function runTests() {
+      const isString = (v) => typeof v === "string";
+      console.assert(Array.isArray(DEFAULT_MESSAGES), "DEFAULT_MESSAGES deve ser um array");
+      console.assert(DEFAULT_MESSAGES.length > 0, "DEFAULT_MESSAGES não pode estar vazio");
+      console.assert(DEFAULT_MESSAGES.every(isString), "Todas as mensagens devem ser strings");
+      refillBag();
+      const seen = new Set();
+      const n = DEFAULT_MESSAGES.length;
+      for (let i = 0; i < n; i++) {
+        const msg = pickNextMessage();
+        console.assert(isString(msg), "pickNextMessage deve retornar string");
+        console.assert(!seen.has(msg), "Não deve repetir dentro do mesmo ciclo");
+        seen.add(msg);
+      }
+      console.assert(bag.length === 0, "Após consumir N mensagens, bag deve ficar vazio");
+      const again = pickNextMessage();
+      console.assert(isString(again) && again.length > 0, "Após reiniciar o ciclo, deve retornar string");
+    }
+
+    refillBag();
+
+    if (new URLSearchParams(location.search).has("debug")) {
+      runTests();
+    }
+
+    jarBtn.addEventListener("click", onJarClick);
+    jarBtn.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        onJarClick();
+      }
+    });
+  </script>
+</body>
+</html>
